@@ -1,0 +1,35 @@
+﻿name: puan-bot
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: State geri yukle (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: botstate.json
+          key: botstate-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bot tick
+        env:
+          CI_MODE: "1"
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: node bot.js
+      - name: State kaydet (cache)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: botstate.json
+          key: botstate-v1-${{ github.run_id }}

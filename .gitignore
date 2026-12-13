@@ -1,0 +1,7 @@
+*.log
+botstate*.json
+dist_*.json
+bot2/
+bot3/
+bot4/
+bot5/
